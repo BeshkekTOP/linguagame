@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">LinguaGame</string>
+    <!-- Достижения -->
+    <string name="achievement_first_lesson_title">Первый урок</string>
+    <string name="achievement_first_lesson_description">Завершите свой первый урок</string>
+    
+    <string name="achievement_five_lessons_title">Пять уроков</string>
+    <string name="achievement_five_lessons_description">Завершите 5 уроков</string>
+    
+    <string name="achievement_first_word_title">Первое слово</string>
+    <string name="achievement_first_word_description">Выучите первое слово</string>
+    
+    <string name="achievement_ten_words_title">Десять слов</string>
+    <string name="achievement_ten_words_description">Выучите 10 слов</string>
+    
+    <string name="achievement_beginner_complete_title">Начальный уровень</string>
+    <string name="achievement_beginner_complete_description">Завершите начальный уровень</string>
+    
+    <string name="achievement_three_days_title">Три дня подряд</string>
+    <string name="achievement_three_days_description">Занимайтесь три дня подряд</string>
+    
+    <string name="achievement_first_review_title">Первое повторение</string>
+    <string name="achievement_first_review_description">Пройдите первое повторение слов</string>
+    
+    <string name="achievement_first_category_title">Первая категория</string>
+    <string name="achievement_first_category_description">Откройте первую категорию слов</string>
+    
+    <string name="achievement_twenty_five_words_title">25 слов</string>
+    <string name="achievement_twenty_five_words_description">Выучите 25 слов</string>
+    
+    <!-- Общие строки для достижений -->
+    <string name="achievements_title">Достижения</string>
+    <string name="achievement_unlocked">Достижение разблокировано!</string>
+    <string name="achievement_progress">Прогресс: %1$d/%2$d</string>
+    <string name="difficulty_level">Difficulty Level: %s</string>
+</resources>

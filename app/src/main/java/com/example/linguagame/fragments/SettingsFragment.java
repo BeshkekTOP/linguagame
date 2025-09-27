@@ -1,0 +1,147 @@
+package com.example.linguagame.fragments;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.fragment.app.Fragment;
+import com.example.linguagame.R;
+import com.example.linguagame.DatabaseHelper;
+import com.example.linguagame.DifficultySelectionActivity;
+import com.example.linguagame.utils.ThemeManager;
+import com.google.android.material.textfield.TextInputEditText;
+import static android.content.Context.MODE_PRIVATE;
+
+public class SettingsFragment extends Fragment {
+    private SharedPreferences sharedPreferences;
+    private DatabaseHelper databaseHelper;
+    private TextInputEditText editTextNewName;
+    private TextInputEditText editTextNewEmail;
+    private TextInputEditText editTextNewPassword;
+    private Button buttonSaveUserData;
+    private Button buttonChangeDifficulty;
+    private Button buttonClearProgress;
+    private RadioGroup radioGroupTheme;
+    private String currentEmail;
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_settings, container, false);
+
+        // Инициализация компонентов
+        initializeViews(view);
+        
+        // Получаем текущие настройки
+        sharedPreferences = requireActivity().getSharedPreferences("LoginPrefs", MODE_PRIVATE);
+        currentEmail = sharedPreferences.getString("userEmail", "");
+        databaseHelper = new DatabaseHelper(getContext());
+
+        // Загружаем текущие данные пользователя
+        loadUserData();
+
+        // Настраиваем переключатель темы
+        setupThemeSwitch();
+
+        // Настраиваем остальные элементы управления
+        setupUserDataControls();
+        setupOtherControls();
+
+        return view;
+    }
+
+    private void initializeViews(View view) {
+        editTextNewName = view.findViewById(R.id.editTextNewName);
+        editTextNewEmail = view.findViewById(R.id.editTextNewEmail);
+        editTextNewPassword = view.findViewById(R.id.editTextNewPassword);
+        buttonSaveUserData = view.findViewById(R.id.buttonSaveUserData);
+        buttonChangeDifficulty = view.findViewById(R.id.buttonChangeDifficulty);
+        buttonClearProgress = view.findViewById(R.id.buttonClearProgress);
+        radioGroupTheme = view.findViewById(R.id.radioGroupTheme);
+    }
+
+    private void loadUserData() {
+        // Загружаем текущие данные пользователя из базы данных
+        String currentName = databaseHelper.getUserName(currentEmail);
+        
+        // Устанавливаем текущие значения в поля
+        editTextNewName.setText(currentName);
+        editTextNewEmail.setText(currentEmail);
+        editTextNewPassword.setText(""); // Пароль не отображаем
+    }
+
+    private void setupThemeSwitch() {
+        // Устанавливаем текущую тему
+        int currentTheme = ThemeManager.getTheme(requireContext());
+        switch (currentTheme) {
+            case AppCompatDelegate.MODE_NIGHT_NO:
+                radioGroupTheme.check(R.id.radioButtonLight);
+                break;
+            case AppCompatDelegate.MODE_NIGHT_YES:
+                radioGroupTheme.check(R.id.radioButtonDark);
+                break;
+            default:
+                radioGroupTheme.check(R.id.radioButtonSystem);
+                break;
+        }
+
+        // Обработчик изменения темы
+        radioGroupTheme.setOnCheckedChangeListener((group, checkedId) -> {
+            int themeMode;
+            if (checkedId == R.id.radioButtonLight) {
+                themeMode = AppCompatDelegate.MODE_NIGHT_NO;
+            } else if (checkedId == R.id.radioButtonDark) {
+                themeMode = AppCompatDelegate.MODE_NIGHT_YES;
+            } else {
+                themeMode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+            }
+            ThemeManager.setTheme(requireContext(), themeMode);
+        });
+    }
+
+    private void setupUserDataControls() {
+        buttonSaveUserData.setOnClickListener(v -> {
+            String newName = editTextNewName.getText().toString().trim();
+            String newEmail = editTextNewEmail.getText().toString().trim();
+            String newPassword = editTextNewPassword.getText().toString().trim();
+
+            if (newName.isEmpty() && newEmail.isEmpty() && newPassword.isEmpty()) {
+                Toast.makeText(requireContext(), "Не внесено никаких изменений", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (databaseHelper.updateUser(currentEmail, newName, newEmail, newPassword)) {
+                if (!newEmail.isEmpty() && !currentEmail.equals(newEmail)) {
+                    SharedPreferences.Editor editor = sharedPreferences.edit();
+                    editor.putString("userEmail", newEmail);
+                    editor.apply();
+                    currentEmail = newEmail;
+                }
+                Toast.makeText(requireContext(), "Изменения успешно сохранены", Toast.LENGTH_SHORT).show();
+                editTextNewPassword.setText("");
+                
+                // Перезагружаем данные пользователя
+                loadUserData();
+            } else {
+                Toast.makeText(requireContext(), "Не удалось сохранить изменения", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void setupOtherControls() {
+        buttonChangeDifficulty.setOnClickListener(v -> {
+            startActivity(new Intent(requireContext(), DifficultySelectionActivity.class));
+        });
+
+        buttonClearProgress.setOnClickListener(v -> {
+            // TODO: Реализовать очистку прогресса
+            Toast.makeText(requireContext(), "Прогресс очищен", Toast.LENGTH_SHORT).show();
+        });
+    }
+} 
