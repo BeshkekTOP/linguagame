@@ -33,21 +33,6 @@ public enum AchievementType {
         10
     ),
     
-    BEGINNER_COMPLETE(
-        "beginner_complete",
-        R.string.achievement_beginner_complete_title,
-        R.string.achievement_beginner_complete_description,
-        R.drawable.achievements_puma
-    ),
-    
-    THREE_DAYS(
-        "three_days",
-        R.string.achievement_three_days_title,
-        R.string.achievement_three_days_description,
-        R.drawable.achievements_volk,
-        3
-    ),
-    
     TWENTY_FIVE_WORDS(
         "twenty_five_words",
         R.string.achievement_twenty_five_words_title,

@@ -12,12 +12,31 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import com.example.linguagame.fragments.*;
 import com.example.linguagame.utils.ThemeManager;
+import com.example.linguagame.utils.LifeManager;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
     private SharedPreferences sharedPreferences;
     private DatabaseHelper databaseHelper;
     private BottomNavigationView bottomNavigationView;
+    private LifeManager lifeManager;
+    private android.widget.TextView textLives;
+    private android.widget.TextView textCooldown;
+    private android.os.Handler cooldownHandler = new android.os.Handler();
+    private final Runnable cooldownTick = new Runnable() {
+        @Override public void run() {
+            if (lifeManager != null && textCooldown != null) {
+                if (lifeManager.isInCooldown()) {
+                    textCooldown.setVisibility(android.view.View.VISIBLE);
+                    textCooldown.setText(formatMs(lifeManager.getRemainingCooldownMs()));
+                } else {
+                    textCooldown.setVisibility(android.view.View.GONE);
+                }
+                textLives.setText(String.valueOf(lifeManager.getLives()));
+            }
+            cooldownHandler.postDelayed(this, 1000);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,10 +49,19 @@ public class MainActivity extends AppCompatActivity {
         // Инициализация SharedPreferences и DatabaseHelper
         sharedPreferences = getSharedPreferences("LoginPrefs", MODE_PRIVATE);
         databaseHelper = new DatabaseHelper(this);
+        String userEmail = getSharedPreferences("LoginPrefs", MODE_PRIVATE).getString("userEmail", "default");
+        lifeManager = new LifeManager(this, userEmail);
 
         // Настройка toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        // Lives UI
+        android.view.View livesInclude = findViewById(R.id.livesInclude);
+        if (livesInclude != null) {
+            textLives = livesInclude.findViewById(R.id.textLives);
+            textCooldown = livesInclude.findViewById(R.id.textCooldown);
+        }
+        updateLivesUi();
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle("LinguaGame");
         }
@@ -56,6 +84,35 @@ public class MainActivity extends AppCompatActivity {
                 .replace(R.id.fragmentContainer, new LessonsFragment())
                 .commit();
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateLivesUi();
+        cooldownHandler.removeCallbacks(cooldownTick);
+        cooldownHandler.post(cooldownTick);
+    }
+
+    private void updateLivesUi() {
+        if (textLives == null) return;
+        int lives = lifeManager.getLives();
+        textLives.setText(String.valueOf(lives));
+        if (lifeManager.isInCooldown()) {
+            textCooldown.setVisibility(android.view.View.VISIBLE);
+            long ms = lifeManager.getRemainingCooldownMs();
+            textCooldown.setText(formatMs(ms));
+            textLives.setText("0");
+        } else {
+            if (textCooldown != null) textCooldown.setVisibility(android.view.View.GONE);
+        }
+    }
+
+    private String formatMs(long ms) {
+        long totalSec = ms / 1000L;
+        long m = totalSec / 60;
+        long s = totalSec % 60;
+        return String.format(java.util.Locale.getDefault(), "%02d:%02d", m, s);
     }
 
     private void setupBottomNavigation() {
@@ -94,9 +151,6 @@ public class MainActivity extends AppCompatActivity {
         int itemId = item.getItemId();
         if (itemId == R.id.action_logout) {
             logout();
-            return true;
-        } else if (itemId == R.id.action_users) {
-            startActivity(new Intent(this, UsersActivity.class));
             return true;
         }
         return super.onOptionsItemSelected(item);

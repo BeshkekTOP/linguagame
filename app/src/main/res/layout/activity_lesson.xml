@@ -5,6 +5,17 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
+    <!-- Lives view on top -->
+    <LinearLayout
+        android:id="@+id/livesContainerLesson"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_margin="8dp">
+        <include layout="@layout/include_lives_view" />
+    </LinearLayout>
+
     <TextView
         android:id="@+id/textViewProgress"
         style="@style/SubheadingStyle"
@@ -79,6 +90,48 @@
                 style="@style/ButtonStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"/>
+        </LinearLayout>
+    </RelativeLayout>
+
+    <!-- Контейнер для режима практики (ввод перевода) -->
+    <RelativeLayout
+        android:id="@+id/practiceModeLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/navigationLayout"
+        android:layout_below="@id/textViewProgress"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/textViewPracticeWord"
+            style="@style/CardTextStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="32dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <EditText
+                android:id="@+id/editTextAnswer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Введите перевод"
+                android:imeOptions="actionDone"
+                android:singleLine="true"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonCheckAnswer"
+                style="@style/ButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Проверить"/>
         </LinearLayout>
     </RelativeLayout>
 

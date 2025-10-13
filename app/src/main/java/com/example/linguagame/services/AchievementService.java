@@ -13,10 +13,13 @@ public class AchievementService {
     private final Context context;
     private final Gson gson;
     private static final String PREFS_NAME = "achievements";
+    private final String userNamespace;
 
     public AchievementService(Context context) {
         this.context = context;
-        this.prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        String email = context.getSharedPreferences("LoginPrefs", Context.MODE_PRIVATE).getString("userEmail", "default");
+        this.userNamespace = email == null ? "default" : email.replaceAll("[^A-Za-z0-9_@.-]", "_");
+        this.prefs = context.getSharedPreferences(PREFS_NAME + "_" + userNamespace, Context.MODE_PRIVATE);
         this.gson = new Gson();
     }
 

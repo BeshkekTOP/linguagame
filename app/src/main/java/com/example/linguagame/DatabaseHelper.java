@@ -669,4 +669,71 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             }
         }
     }
+
+    // Очистка прогресса пользователя: удаление завершённых уроков
+    public void clearProgressForUser(int userId) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.delete(TABLE_COMPLETED_LESSONS, COLUMN_USER_ID + "=?", new String[]{String.valueOf(userId)});
+    }
+
+    // Количество уроков по уровню сложности
+    public int getTotalLessonsCountByLevel(String difficulty) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.rawQuery(
+                "SELECT COUNT(*) FROM " + TABLE_LESSONS + " WHERE " + COLUMN_DIFFICULTY + " = ?",
+                new String[]{difficulty}
+            );
+            if (cursor.moveToFirst()) return cursor.getInt(0);
+            return 0;
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+    }
+
+    // Количество завершённых уроков пользователя по уровню сложности
+    public int getCompletedLessonsCountByLevel(int userId, String difficulty) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.rawQuery(
+                "SELECT COUNT(DISTINCT cl." + COLUMN_COMPLETED_LESSON_ID + ") " +
+                "FROM " + TABLE_COMPLETED_LESSONS + " cl " +
+                "INNER JOIN " + TABLE_LESSONS + " l ON cl." + COLUMN_COMPLETED_LESSON_ID + " = l." + LESSON_ID + " " +
+                "WHERE cl." + COLUMN_USER_ID + " = ? AND l." + COLUMN_DIFFICULTY + " = ?",
+                new String[]{String.valueOf(userId), difficulty}
+            );
+            if (cursor.moveToFirst()) return cursor.getInt(0);
+            return 0;
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+    }
+
+    // Список завершённых уроков пользователя (название)
+    public List<String> getCompletedLessonTitles(int userId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        List<String> lessons = new ArrayList<>();
+        Cursor cursor = null;
+        try {
+            String query = "SELECT l." + LESSON_TITLE + ", l." + COLUMN_DIFFICULTY + " FROM " + TABLE_LESSONS + " l " +
+                           "INNER JOIN " + TABLE_COMPLETED_LESSONS + " cl ON l." + LESSON_ID + " = cl." + COLUMN_COMPLETED_LESSON_ID + " " +
+                           "WHERE cl." + COLUMN_USER_ID + " = ? " +
+                           "ORDER BY l." + COLUMN_DIFFICULTY + ", l." + LESSON_TITLE + " ASC";
+            cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
+            if (cursor.moveToFirst()) {
+                int titleIdx = cursor.getColumnIndex(LESSON_TITLE);
+                int diffIdx = cursor.getColumnIndex(COLUMN_DIFFICULTY);
+                do {
+                    String title = titleIdx != -1 ? cursor.getString(titleIdx) : "";
+                    String diff = diffIdx != -1 ? cursor.getString(diffIdx) : "";
+                    lessons.add(title + " (" + diff + ")");
+                } while (cursor.moveToNext());
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return lessons;
+    }
 }

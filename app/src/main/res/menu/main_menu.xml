@@ -6,8 +6,5 @@
         android:title="Logout"
         android:icon="@drawable/ic_logout"
         app:showAsAction="ifRoom" />
-    <item
-        android:id="@+id/action_users"
-        android:title="Users"
-        app:showAsAction="never" />
+    
 </menu> 

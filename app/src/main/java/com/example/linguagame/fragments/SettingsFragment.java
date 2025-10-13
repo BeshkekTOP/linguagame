@@ -140,8 +140,33 @@ public class SettingsFragment extends Fragment {
         });
 
         buttonClearProgress.setOnClickListener(v -> {
-            // TODO: Реализовать очистку прогресса
-            Toast.makeText(requireContext(), "Прогресс очищен", Toast.LENGTH_SHORT).show();
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Сброс прогресса")
+                .setMessage("Вы уверены, что хотите сбросить прогресс уроков и слов? Действие нельзя отменить.")
+                .setNegativeButton("Отмена", null)
+                .setPositiveButton("Да", (d, w) -> {
+                    // Очистка завершенных уроков
+                    int userId = databaseHelper.getUserId(currentEmail);
+                    databaseHelper.clearProgressForUser(userId);
+
+                    // Сброс локальных счётчиков уроков/слов/серии
+                    android.content.SharedPreferences lessonPrefs = requireContext().getSharedPreferences("LessonPrefs", android.content.Context.MODE_PRIVATE);
+                    lessonPrefs.edit().clear().apply();
+
+                    // Сброс достижений
+                    android.content.SharedPreferences achPrefs = requireContext().getSharedPreferences("achievements_" + currentEmail.replaceAll("[^A-Za-z0-9_@.-]", "_"), android.content.Context.MODE_PRIVATE);
+                    achPrefs.edit().clear().apply();
+
+                    // Сброс жизней и таймера для текущего пользователя
+                    com.example.linguagame.utils.LifeManager lifeManager = new com.example.linguagame.utils.LifeManager(requireContext(), currentEmail);
+                    // Принудительно восстановим жизни, сбросим таймер
+                    // Так как LifeManager автозаполняет при отсутствии ключей, используем prefs напрямую
+                    android.content.SharedPreferences lp = requireContext().getSharedPreferences("LifePrefs_" + currentEmail.replaceAll("[^A-Za-z0-9_@.-]", "_"), android.content.Context.MODE_PRIVATE);
+                    lp.edit().putInt("lives", 10).putLong("depleted_at", 0L).apply();
+
+                    Toast.makeText(requireContext(), "Прогресс сброшен", Toast.LENGTH_SHORT).show();
+                })
+                .show();
         });
     }
 } 

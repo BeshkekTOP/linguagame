@@ -63,7 +63,11 @@ public class AchievementsAdapter extends RecyclerView.Adapter<AchievementsAdapte
             if (achievement.isUnlocked()) {
                 imageView.setAlpha(1.0f);
                 progressBar.setProgress(100);
-                progressText.setText(R.string.achievement_unlocked);
+                progressText.setText(itemView.getContext().getString(
+                    R.string.achievement_progress,
+                    achievement.getMaxProgress(),
+                    achievement.getMaxProgress()
+                ));
             } else {
                 imageView.setAlpha(0.5f);
                 progressBar.setProgress((int) achievement.getProgressPercentage());
